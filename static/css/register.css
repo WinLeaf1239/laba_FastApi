@@ -1,0 +1,328 @@
+/* Тёмная тема по умолчанию (чёрно-жёлтая) */
+:root {
+    --bg-color: #121212;
+    --card-bg: #1c1c1c;
+    --input-bg: #252525;
+    --text-main: #ffffff;
+    --text-muted: #9a9a9a;
+    --accent: #ffcc00;
+    --accent-hover: #f2c200;
+    --accent-text: #000000;
+    --secondary-bg: #2a2a2a;
+    --secondary-hover: #363636;
+    --border-color: #2e2e2e;
+}
+
+/* Светлая тема (светло-жёлтая) */
+[data-theme="light"] {
+    --bg-color: #fdfbf2;
+    --card-bg: #ffffff;
+    --input-bg: #f9f6ea;
+    --text-main: #181818;
+    --text-muted: #666666;
+    --accent: #ffcc00;
+    --accent-hover: #f2c200;
+    --accent-text: #000000;
+    --secondary-bg: #f4eed6;
+    --secondary-hover: #eae0bc;
+    --border-color: #e6dec0;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.wrapper {
+    width: 640px;
+    min-height: 100vh;
+    padding: 28px 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Шапка */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text-main);
+}
+
+.logo-icon {
+    width: 32px;
+    height: 32px;
+    background-color: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    padding-bottom: 8px;
+}
+
+.logo-icon span {
+    width: 3.5px;
+    background-color: var(--accent-text);
+    border-radius: 2px;
+}
+
+.logo-icon span:nth-child(1) { height: 9px; }
+.logo-icon span:nth-child(2) { height: 16px; }
+.logo-icon span:nth-child(3) { height: 12px; }
+
+.btn-theme {
+    background-color: var(--secondary-bg);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-theme:hover {
+    background-color: var(--secondary-hover);
+}
+
+/* Центральная карточка */
+.main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+}
+
+.card {
+    width: 460px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 36px 40px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.card h1 {
+    font-size: 26px;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 26px;
+}
+
+/* Поля формы */
+.reg-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.optional {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.form-group input[type="text"],
+.form-group input[type="password"] {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background-color: var(--input-bg);
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.form-group input:focus {
+    border-color: var(--accent);
+}
+
+/* Поле пароля с кнопкой */
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrapper input {
+    padding-right: 44px;
+}
+
+.eye-btn {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    transition: color 0.2s ease;
+}
+
+.eye-btn:hover {
+    color: var(--text-main);
+}
+
+/* Кнопка выбора файла и превью аватарки */
+.file-upload-btn {
+    display: block;
+    text-align: center;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px dashed var(--border-color);
+    background-color: var(--input-bg);
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.file-upload-btn:hover {
+    border-color: var(--accent);
+    color: var(--text-main);
+}
+
+.avatar-preview-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.avatar-preview-box.hidden,
+.file-upload-btn.hidden {
+    display: none;
+}
+
+.avatar-preview-box img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+}
+
+.change-avatar-link {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.change-avatar-link:hover {
+    color: var(--text-main);
+}
+
+/* Кнопка отправки */
+.submit-btn {
+    margin-top: 6px;
+    width: 100%;
+    border: none;
+    padding: 14px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    background-color: var(--accent);
+    color: var(--accent-text);
+    cursor: pointer;
+    transition: transform 0.1s ease, background-color 0.2s ease;
+}
+
+.submit-btn:hover {
+    background-color: var(--accent-hover);
+}
+
+.submit-btn:active {
+    transform: scale(0.98);
+}
+
+/* Подвал карточки */
+/* Подвал карточки */
+.form-footer {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px; /* Отступ между текстом и кнопкой "На главную" */
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.form-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+[data-theme="light"] .form-footer a {
+    color: #c79f00;
+}
+
+.form-footer a:hover {
+    text-decoration: underline;
+}
+
+.form-footer .back-home-btn {
+    background-color: var(--secondary-bg);
+    color: var(--text-main);
+    padding: 8px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.form-footer .back-home-btn:hover {
+    background-color: var(--secondary-hover);
+    text-decoration: none;
+}
+

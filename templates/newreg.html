@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Музыкальный чарт</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/newreg.css') }}">
+</head>
+<body>
+    <div class="wrapper">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                Музыкальный чарт
+            </div>
+            <button id="theme-toggle" class="btn-theme" type="button">
+                Светлая тема
+            </button>
+        </header>
+
+        <main class="main">
+            <div class="card">
+                <h1>Рейтинг треков</h1>
+                <p>Оценивай треки, следи за индексом популярности и влияй на позиции в общем топе.</p>
+                
+                <div class="actions">
+                    <a href="/login" class="btn btn-primary">Войти</a>
+                    <a href="/register" class="btn btn-secondary">Регистрация</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', path='js/newreg.js') }}"></script>
+</body>
+</html>

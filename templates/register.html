@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация — Музыкальный чарт</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/register.css') }}">
+</head>
+<body>
+    <div class="wrapper">
+        <header class="header">
+            <a href="/" class="logo">
+                <div class="logo-icon">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                Музыкальный чарт
+            </a>
+            <button id="theme-toggle" class="btn-theme" type="button">
+                Светлая тема
+            </button>
+        </header>
+
+        <main class="main">
+            <div class="card">
+                <h1>Регистрация</h1>
+                <p class="subtitle">Создайте аккаунт, чтобы оценивать треки</p>
+
+                <form action="/register" method="post" enctype="multipart/form-data" class="reg-form">
+                    <!-- 1. Логин -->
+                    <div class="form-group">
+                        <label for="username">Логин</label>
+                        <input type="text" id="username" name="username" placeholder="Придумайте логин" required>
+                    </div>
+
+                    <!-- 2. Пароль с кнопкой показа -->
+                    <div class="form-group">
+                        <label for="password">Пароль</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="password" name="password" placeholder="Придумайте пароль" required>
+                            <button type="button" class="eye-btn" data-target="password" title="Показать пароль">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. Выбор аватарки с превью -->
+                    <div class="form-group">
+                        <label>Аватарка</label>
+                        <input type="file" id="avatar-input" name="avatar" accept="image/*" hidden>
+                        
+                        <label for="avatar-input" id="avatar-upload-btn" class="file-upload-btn">
+                            Выбрать изображение с компьютера
+                        </label>
+
+                        <div id="avatar-preview-box" class="avatar-preview-box hidden">
+                            <img id="avatar-preview-img" src="" alt="Аватар">
+                            <label for="avatar-input" class="change-avatar-link">Изменить фото</label>
+                        </div>
+                    </div>
+
+                    <!-- 4. Код администратора с кнопкой показа -->
+                    <div class="form-group">
+                        <label for="admin_code">Код администратора <span class="optional">(необязательно)</span></label>
+                        <div class="password-wrapper">
+                            <input type="password" id="admin_code" name="admin_key" placeholder="Специальный пароль для прав админа">
+                            <button type="button" class="eye-btn" data-target="admin_code" title="Показать код">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary submit-btn">Зарегистрироваться</button>
+                </form>
+
+                <div class="form-footer">
+                    <div>Уже есть аккаунт? <a href="/login">Войти</a></div>
+                    <a href="/" class="back-home-btn">← На главную</a>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', path='js/newreg.js') }}"></script>
+    <script src="{{ url_for('static', path='js/register.js') }}"></script>
+</body>
+</html>
