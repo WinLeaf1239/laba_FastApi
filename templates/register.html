@@ -26,19 +26,22 @@
             <div class="card">
                 <h1>Регистрация</h1>
                 <p class="subtitle">Создайте аккаунт, чтобы оценивать треки</p>
+                {% if error %}
+                <div class="error-message">{{ error }}</div>
+                {% endif %}
 
                 <form action="/register" method="post" enctype="multipart/form-data" class="reg-form">
                     <!-- 1. Логин -->
                     <div class="form-group">
                         <label for="username">Логин</label>
-                        <input type="text" id="username" name="username" placeholder="Придумайте логин" required>
+                        <input type="text" id="username" name="username" placeholder="Придумайте логин (от 3 символов)" minlength="3" required>
                     </div>
 
                     <!-- 2. Пароль с кнопкой показа -->
                     <div class="form-group">
                         <label for="password">Пароль</label>
                         <div class="password-wrapper">
-                            <input type="password" id="password" name="password" placeholder="Придумайте пароль" required>
+                            <input type="password" id="password" name="password" placeholder="Придумайте пароль (от 5 символов)" minlength="5" required>
                             <button type="button" class="eye-btn" data-target="password" title="Показать пароль">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>

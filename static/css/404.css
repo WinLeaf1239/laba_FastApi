@@ -1,0 +1,175 @@
+/* Тёмная тема по умолчанию (чёрно-жёлтая) */
+:root {
+    --bg-color: #121212;
+    --card-bg: #1c1c1c;
+    --text-main: #ffffff;
+    --text-muted: #9a9a9a;
+    --accent: #ffcc00;
+    --accent-hover: #f2c200;
+    --accent-text: #000000;
+    --secondary-bg: #2a2a2a;
+    --secondary-hover: #363636;
+    --border-color: #2e2e2e;
+}
+
+/* Светлая тема (светло-жёлтая) */
+[data-theme="light"] {
+    --bg-color: #fdfbf2;
+    --card-bg: #ffffff;
+    --text-main: #181818;
+    --text-muted: #666666;
+    --accent: #ffcc00;
+    --accent-hover: #f2c200;
+    --accent-text: #000000;
+    --secondary-bg: #f4eed6;
+    --secondary-hover: #eae0bc;
+    --border-color: #e6dec0;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.wrapper {
+    width: 640px;
+    max-width: 92%;
+    min-height: 100vh;
+    padding: 28px 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Шапка */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text-main);
+}
+
+.logo-icon {
+    width: 32px;
+    height: 32px;
+    background-color: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    padding-bottom: 8px;
+}
+
+.logo-icon span {
+    width: 3.5px;
+    background-color: var(--accent-text);
+    border-radius: 2px;
+}
+
+.logo-icon span:nth-child(1) { height: 9px; }
+.logo-icon span:nth-child(2) { height: 16px; }
+.logo-icon span:nth-child(3) { height: 12px; }
+
+.btn-theme {
+    background-color: var(--secondary-bg);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-theme:hover {
+    background-color: var(--secondary-hover);
+}
+
+/* Центральная карточка */
+.main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+}
+
+.card {
+    width: 460px;
+    max-width: 100%;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.error-code {
+    font-size: 76px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: 14px;
+    letter-spacing: -2px;
+}
+
+[data-theme="light"] .error-code {
+    color: #e6b800;
+}
+
+.card h1 {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.subtitle {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 28px;
+}
+
+.btn-home {
+    display: inline-block;
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    background-color: var(--accent);
+    color: var(--accent-text);
+    text-decoration: none;
+    transition: transform 0.1s ease, background-color 0.2s ease;
+}
+
+.btn-home:hover {
+    background-color: var(--accent-hover);
+}
+
+.btn-home:active {
+    transform: scale(0.98);
+}

@@ -26,6 +26,9 @@
             <div class="card">
                 <h1>Вход</h1>
                 <p class="subtitle">Войдите, чтобы голосовать за треки и следить за топом</p>
+                {% if error %}
+                <div class="error-message">{{ error }}</div>
+                {% endif %}
 
                 <form action="/login" method="post" class="reg-form">
                     <!-- 1. Логин -->
