@@ -1,19 +1,19 @@
-# python -m uvicorn very_first:app --reload
+# python -m uvicorn main:app --reload
 
 #Я помню, препод говорил: «Забудь про крепкий сон»
 
-# from fastapi import FastAPI, File, Form, Request, UploadFile
-# from fastapi.responses import HTMLResponse, RedirectResponse
-# from fastapi.staticfiles import StaticFiles
-# from fastapi.templating import Jinja2Templates
-# from starlette.middleware.sessions import SessionMiddleware
-# import csv
-# import hashlib
-# import os
-# from fastapi.middleware.httpsredirect import HTTPSRedirectMiddleware
-# from PIL import Image
-# import time
-# from datetime import datetime
+from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
+import csv
+import hashlib
+import os
+from fastapi.middleware.httpsredirect import HTTPSRedirectMiddleware
+from PIL import Image
+import time
+from datetime import datetime
 
 
 os.makedirs("static/images52", exist_ok=True)
@@ -37,6 +37,24 @@ def register_page(request: Request):
 @app.get("/404", response_class=HTMLResponse)
 def not_found_page(request: Request):
     return templates.TemplateResponse(request=request, name="404.html")
+
+
+def save_img(upload_file: UploadFile, username, max_size):
+
+    if upload_file and upload_file.filename:
+
+        image = Image.open(upload_file.file)
+
+        image.thumbnail(max_size) 
+
+        file_location = f"static/images52/{username}.webp"
+
+        image.save(file_location, format="WEBP", quality=100)
+
+        return f"/{file_location}"
+
+    else:
+        return ""
 
 
 @app.post("/register")
@@ -63,7 +81,16 @@ def log(request: Request,
                     context={"error": "Пользователь с таким именем уже существует"}
                 )
 
-    # if admin_key #сравнить по хешу а не в открытую
+    hash_admin = hashlib.sha256(admin_key.encode("utf-8")).hexdigest()
+
+    right_answer = hashlib.sha256("Linkin_Park".encode("utf-8")).hexdigest()
+    
+    if hash_admin == right_answer:
+        status = "ADMIN"
+    else:
+        status = "USER"
+
+
 
     hash_password = hashlib.sha256(password.encode("utf-8")).hexdigest()
 
@@ -71,23 +98,7 @@ def log(request: Request,
     
     with open(file="users.csv", mode="a", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
-        writer.writerow([username, hash_password, avatar_url])
+        writer.writerow([username, hash_password, avatar_url, status])
 
-
-
-def save_img(upload_file: UploadFile, username, max_size):
-
-    if upload_file and upload_file.filename:
-
-        image = Image.open(upload_file.file)
-
-        image.thumbnail(max_size) 
-
-        file_location = f"static/images52/{username}.webp"
-
-        image.save(file_location, format="WEBP", quality=100)
-
-        return f"/{file_location}"
-
-    else:
-        return ""
+    return RedirectResponse(url="/", status_code=303)
+    
