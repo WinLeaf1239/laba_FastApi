@@ -227,3 +227,72 @@ body {
 .empty-placeholder p {
     font-size: 14px;
 }
+
+/* Панель администратора */
+.admin-panel {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.btn-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background-color: var(--accent);
+    color: var(--accent-text);
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-add:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(255, 204, 0, 0.35);
+}
+
+.btn-add span {
+    font-size: 20px;
+    line-height: 1;
+    font-weight: 900;
+}
+
+.add-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 200px;
+    padding: 6px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    display: none;
+    flex-direction: column;
+    z-index: 100;
+}
+
+.add-dropdown.open {
+    display: flex;
+}
+
+.add-dropdown-item {
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.add-dropdown-item:hover {
+    background-color: var(--secondary-hover);
+    color: var(--accent);
+}

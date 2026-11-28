@@ -43,6 +43,19 @@
         </header>
 
         <main class="main">
+            {% if status == 'ADMIN' %}
+            <div class="admin-panel">
+                <button id="add-menu-btn" class="btn-add" type="button">
+                    <span>+</span> Добавить
+                </button>
+                <div id="add-dropdown" class="add-dropdown">
+                    <a href="/add/album"  class="add-dropdown-item">Альбом</a>
+                    <a href="/add/track"  class="add-dropdown-item">Трек</a>
+                    <a href="/add/artist" class="add-dropdown-item">Исполнитель</a>
+                </div>
+            </div>
+            {% endif %}
+
             <div class="chart-container">
                 <div class="empty-placeholder">
                     <h2>Чарт пока пуст</h2>
@@ -50,7 +63,6 @@
                 </div>
             </div>
         </main>
-    </div>
 
     <script src="{{ url_for('static', path='js/newreg.js') }}"></script>
 </body>

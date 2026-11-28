@@ -24,3 +24,23 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+
+const addBtn = document.getElementById("add-menu-btn");
+const addDropdown = document.getElementById("add-dropdown");
+
+if (addBtn && addDropdown) {
+    addBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        addDropdown.classList.toggle("open");
+    });
+
+    // клик вне меню — закрываем
+    document.addEventListener("click", () => {
+        addDropdown.classList.remove("open");
+    });
+
+    // клик по пункту меню — закрываем (переход произойдёт по href)
+    addDropdown.querySelectorAll(".add-dropdown-item").forEach(item => {
+        item.addEventListener("click", () => addDropdown.classList.remove("open"));
+    });
+}
