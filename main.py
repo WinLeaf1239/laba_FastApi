@@ -16,6 +16,8 @@ from fastapi.middleware.httpsredirect import HTTPSRedirectMiddleware
 from PIL import Image, ImageOps
 import time
 from datetime import datetime
+import uuid
+import json
 
 
 os.makedirs("static/images52", exist_ok=True)
@@ -41,7 +43,7 @@ async def check_session_middleware(request: Request, call_next):
 app.add_middleware(
     SessionMiddleware,
     secret_key=os.getenv("SECRET_KEY", "legenda67prosuper"),
-    max_age = 20,
+    max_age = 60,
     https_only=True
 )
 
@@ -71,12 +73,88 @@ def home_page(request: Request):
     if not username:
         return RedirectResponse(url="/login", status_code=303)
 
+    tracks = []
+    if os.path.exists("tracks.csv"):
+        with open("tracks.csv", "r", newline="", encoding="utf-8") as f:
+            tracks = list(csv.DictReader(f))
+
+    albums = []
+    if os.path.exists("albums.csv"):
+        with open("albums.csv", "r", newline="", encoding="utf-8") as f:
+            albums = list(csv.DictReader(f))
+
+
+    for a in albums:
+        try:
+            a_tracks = json.loads(a.get('tracks', '[]'))
+            a['tracks_count'] = len(a_tracks)
+        except Exception:
+            a['tracks_count'] = 0
+
     return templates.TemplateResponse(
         request=request,
         name="main.html",
         context={"username": username,
-                "avatar_url": avatar_url,
-                "status": status})
+                 "avatar_url": avatar_url,
+                 "status": status,
+                 "tracks": tracks,
+                 "albums": albums})
+
+
+@app.get("/add/track", response_class=HTMLResponse)
+def add_track_page(request: Request):
+    if request.session.get("status") != "ADMIN":
+        return RedirectResponse("/404", status_code=303)
+    return templates.TemplateResponse(request=request, name="add_track.html")
+
+
+@app.get("/add/album", response_class=HTMLResponse)
+def add_album_page(request: Request):
+    if request.session.get("status") != "ADMIN":
+        return RedirectResponse("/404", status_code=303)
+    return templates.TemplateResponse(request=request, name="add_album.html")
+
+@app.post("/add/track")
+def add_track_submit(request: Request,
+                     title: str = Form(...),
+                     artist: str = Form(...),
+                     duration: str = Form(""),
+                     year: str = Form(""),
+                     cover: UploadFile = File(None)):
+
+    cover_url = save_cover(cover, request.session["username"])
+    date = datetime.now().strftime("%d.%m.%Y %H:%M")
+
+    with open("tracks.csv", "a", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow([
+            request.session["username"],title, artist, duration, year, cover_url, date
+        ])
+
+    return RedirectResponse("/main", status_code=303)
+
+
+@app.post("/add/album")
+def add_album_submit(request: Request,
+                     title: str = Form(...),
+                     artist: str = Form(...),
+                     tracks: str = Form("[]"),
+                     year: str = Form(""),
+                     cover: UploadFile = File(None)): 
+
+    if request.session.get("status") != "ADMIN":
+        return RedirectResponse("/403", status_code=303)
+
+    cover_url = save_cover(cover, request.session["username"])
+    
+    date = datetime.now().strftime("%d.%m.%Y %H:%M")
+    username = request.session["username"]
+
+    with open("albums.csv", "a", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+        writer.writerow([username, title, artist, tracks, year, cover_url, date])
+
+    return RedirectResponse("/main", status_code=303)
 
 
 def save_img(upload_file: UploadFile, username, max_size):
@@ -95,6 +173,20 @@ def save_img(upload_file: UploadFile, username, max_size):
 
     else:
         return ""
+
+
+def save_cover(upload_file: UploadFile, username: str):
+    if not (upload_file and upload_file.filename):
+        return ""
+
+    image = Image.open(upload_file.file)
+    image = ImageOps.fit(image, (400, 400), method=Image.Resampling.LANCZOS)
+
+    filename = f"{username}_{uuid.uuid4().hex}.webp"
+    filepath = f"static/images52/{filename}"
+    image.save(filepath, format="WEBP", quality=100)
+
+    return f"/{filepath}" 
 
 
 @app.post("/register")
@@ -188,3 +280,5 @@ async def custom_404_handler(request: Request, exc):
 @app.get("/403", response_class=HTMLResponse)
 def forbidden_page(request: Request):
     return templates.TemplateResponse(request=request, name="403.html", status_code=403)
+
+

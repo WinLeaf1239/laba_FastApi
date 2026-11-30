@@ -8,6 +8,7 @@
 </head>
 <body>
     <div class="wrapper">
+        <!-- ШАПКА -->
         <header class="header">
             <a href="/main" class="logo">
                 <div class="logo-icon">
@@ -19,11 +20,8 @@
             </a>
 
             <div class="header-right">
-                <button id="theme-toggle" class="btn-theme" type="button">
-                    Светлая тема
-                </button>
+                <button id="theme-toggle" class="btn-theme" type="button">Светлая тема</button>
 
-                <!-- Блок профиля пользователя -->
                 <div class="user-profile">
                     <span class="status-badge {{ 'status-admin' if status == 'ADMIN' else 'status-user' }}">
                         {{ status }}
@@ -36,33 +34,124 @@
                     {% endif %}
 
                     <span class="user-name">{{ username }}</span>
-
                     <a href="/logout" class="btn-logout" title="Выйти из аккаунта">Выйти</a>
                 </div>
             </div>
         </header>
 
+        <!-- ОСНОВНОЙ КОНТЕНТ -->
         <main class="main">
+            <!-- Панель админа -->
             {% if status == 'ADMIN' %}
             <div class="admin-panel">
                 <button id="add-menu-btn" class="btn-add" type="button">
                     <span>+</span> Добавить
                 </button>
                 <div id="add-dropdown" class="add-dropdown">
-                    <a href="/add/album"  class="add-dropdown-item">Альбом</a>
-                    <a href="/add/track"  class="add-dropdown-item">Трек</a>
-                    <a href="/add/artist" class="add-dropdown-item">Исполнитель</a>
+                    <a href="/add/album" class="add-dropdown-item">Альбом</a>
+                    <a href="/add/track" class="add-dropdown-item">Трек</a>
                 </div>
             </div>
             {% endif %}
 
-            <div class="chart-container">
-                <div class="empty-placeholder">
-                    <h2>Чарт пока пуст</h2>
-                    <p>Здесь скоро появятся треки, метрики популярности и кнопки голосования.</p>
+            <!-- Сетка из двух колонок -->
+            <div class="charts-grid">
+                
+                <!-- ЛЕВАЯ КОЛОНКА: АЛЬБОМЫ -->
+                <div class="chart-column">
+                    <h2 class="column-title">Загруженные альбомы</h2>
+                    <div class="chart-container">
+                        
+                        <div class="chart-header album-grid">
+                            <div>Название</div>
+                            <div>Год</div>
+                            <div>Треки</div>
+                            <div>Добавлено</div>
+                            <div class="text-right">Реакции</div>
+                        </div>
+
+                        {% if not albums %}
+                        <div class="empty-placeholder">
+                            <p>Альбомов пока нет</p>
+                        </div>
+                        {% else %}
+                        <div class="chart-list">
+                            {% for a in albums %}
+                                                        <div class="chart-row album-grid">
+                                <div class="row-main">
+                                    <!-- ДОБАВИЛИ ОБЛОЖКУ -->
+                                    {% if a.cover %}
+                                    <img src="{{ a.cover }}" class="track-cover" alt="">
+                                    {% else %}
+                                    <div class="track-cover track-cover-empty">♫</div>
+                                    {% endif %}
+                                    
+                                    <!-- ОБЕРНУЛИ ТЕКСТ ДЛЯ ВЕРТИКАЛЬНОГО ВЫРАВНИВАНИЯ -->
+                                    <div class="track-text">
+                                        <div class="item-title">{{ a.title }}</div>
+                                        <div class="item-artist">{{ a.artist }}</div>
+                                    </div>
+                                </div>
+                                <div class="row-meta">{{ a.year }}</div>
+                                <div class="row-meta">{{ a.tracks_count }}</div>
+                                <div class="row-meta">{{ a.date[:10] if a.date else '-' }}</div>
+                                <div class="row-reactions"></div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
                 </div>
+
+                <!-- ПРАВАЯ КОЛОНКА: ТРЕКИ -->
+                <div class="chart-column">
+                    <h2 class="column-title">Загруженные треки</h2>
+                    <div class="chart-container">
+                        
+                        <div class="chart-header track-grid">
+                            <div>Название</div>
+                            <div>Год</div>
+                            <div class="time-header">
+                                <!-- Иконка часов как в Spotify -->
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"></path></svg>
+                            </div>
+                            <div>Добавлено</div>
+                            <div class="text-right">Реакции</div>
+                        </div>
+
+                        {% if not tracks %}
+                        <div class="empty-placeholder">
+                            <p>Треков пока нет</p>
+                        </div>
+                        {% else %}
+                        <div class="chart-list">
+                            {% for t in tracks %}
+                            <div class="chart-row track-grid">
+                                <div class="row-main">
+                                    {% if t.cover %}
+                                    <img src="{{ t.cover }}" class="track-cover" alt="">
+                                    {% else %}
+                                    <div class="track-cover track-cover-empty">♪</div>
+                                    {% endif %}
+                                    <div class="track-text">
+                                        <div class="item-title">{{ t.title }}</div>
+                                        <div class="item-artist">{{ t.artist }}</div>
+                                    </div>
+                                </div>
+                                <div class="row-meta">{{ t.year }}</div>
+                                <div class="row-meta">{{ t.duration }}</div>
+                                <div class="row-meta">{{ t.date[:10] if t.date else '-' }}</div>
+                                <div class="row-reactions"></div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
             </div>
         </main>
+    </div>
 
     <script src="{{ url_for('static', path='js/newreg.js') }}"></script>
 </body>

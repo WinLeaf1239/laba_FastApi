@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавить трек</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/add_track.css') }}">
+</head>
+<body>
+    <div class="card-container">
+        <div class="card-header">
+            <h2>Новый трек</h2>
+            <div class="header-actions">
+                <button id="theme-toggle" class="btn-theme" type="button">Светлая тема</button>
+                <a href="/main" class="back-link">← Назад</a>
+            </div>
+        </div>
+
+        {% if error %}
+        <div class="error-box">{{ error }}</div>
+        {% endif %}
+
+        <form action="/add/track" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="title">Название трека</label>
+                <input type="text" id="title" name="title"
+                       placeholder="Например, Numb" required>
+            </div>
+
+            <div class="form-group">
+                <label for="artist">Исполнитель</label>
+                <input type="text" id="artist" name="artist"
+                       placeholder="Например, Linkin Park" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="duration">Продолжительность <small>MM:SS</small></label>
+                    <input type="text" id="duration" name="duration"
+                           placeholder="3:45"
+                           pattern="^[0-5]?[0-9]:[0-5][0-9]$"
+                           maxlength="5"
+                           title="Формат: MM:SS, от 00:00 до 59:59"
+                           required>
+                </div>
+                <div class="form-group">
+                    <label for="year">Год</label>
+                    <input type="text" id="year" name="year"
+                           placeholder="2003"
+                           pattern="^(0[0-9]{3}|1[0-9]{3}|20[0-1][0-9]|202[0-7])$"
+                           maxlength="4"
+                           title="Год: от 0000 до 2027"
+                           required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Обложка (необязательно)</label>
+                <div class="file-upload-box">
+                    <div class="upload-text" id="upload-label">
+                        Нажмите или перетащите файл сюда <span>(JPG, PNG, WEBP)</span>
+                    </div>
+                    <input type="file" name="cover" id="image-input" accept="image/*">
+                    <img id="image-preview" alt="Предпросмотр">
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Сохранить трек</button>
+        </form>
+    </div>
+
+    <script src="{{ url_for('static', path='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', path='js/add_track.js') }}"></script>
+</body>
+</html>

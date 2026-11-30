@@ -1,4 +1,6 @@
-/* Тёмная тема по умолчанию (чёрно-жёлтая) */
+/* ==========================================================
+   ПЕРЕМЕННЫЕ ТЕМ
+   ========================================================== */
 :root {
     --bg-color: #121212;
     --card-bg: #1c1c1c;
@@ -11,7 +13,6 @@
     --border-color: #2e2e2e;
 }
 
-/* Светлая тема (светло-жёлтая) */
 [data-theme="light"] {
     --bg-color: #fdfbf2;
     --card-bg: #ffffff;
@@ -24,6 +25,9 @@
     --border-color: #e6dec0;
 }
 
+/* ==========================================================
+   БАЗА
+   ========================================================== */
 * {
     box-sizing: border-box;
     margin: 0;
@@ -41,7 +45,7 @@ body {
 }
 
 .wrapper {
-    width: 960px;
+    width: 1300px; /* Сделал чуть шире для таблиц */
     max-width: 95%;
     min-height: 100vh;
     padding: 28px 0;
@@ -49,7 +53,9 @@ body {
     flex-direction: column;
 }
 
-/* Шапка */
+/* ==========================================================
+   ШАПКА
+   ========================================================== */
 .header {
     display: flex;
     justify-content: space-between;
@@ -106,14 +112,15 @@ body {
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s ease;
 }
 
 .btn-theme:hover {
     background-color: var(--secondary-hover);
 }
 
-/* Профиль пользователя в правом верхнем углу */
+/* ==========================================================
+   ПРОФИЛЬ
+   ========================================================== */
 .user-profile {
     display: flex;
     align-items: center;
@@ -168,10 +175,6 @@ body {
     font-size: 17px;
     font-weight: 800;
     color: var(--text-main);
-    max-width: 180px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .btn-logout {
@@ -184,51 +187,16 @@ body {
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn-logout:hover {
     background-color: rgba(255, 77, 77, 0.15);
-    border-color: rgba(255, 77, 77, 0.4);
     color: #ff4d4d;
 }
 
-
-/* Основной контейнер для будущего чарта */
-.main {
-    flex: 1;
-    padding: 32px 0;
-    display: flex;
-    flex-direction: column;
-}
-
-.chart-container {
-    flex: 1;
-    background-color: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 24px;
-    padding: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.empty-placeholder {
-    text-align: center;
-    color: var(--text-muted);
-}
-
-.empty-placeholder h2 {
-    font-size: 20px;
-    color: var(--text-main);
-    margin-bottom: 8px;
-}
-
-.empty-placeholder p {
-    font-size: 14px;
-}
-
-/* Панель администратора */
+/* ==========================================================
+   ПАНЕЛЬ АДМИНА
+   ========================================================== */
 .admin-panel {
     position: relative;
     display: flex;
@@ -247,19 +215,11 @@ body {
     border-radius: 12px;
     font-size: 14px;
     font-weight: 800;
-    letter-spacing: 0.3px;
     cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.2s ease;
-}
-
-.btn-add:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(255, 204, 0, 0.35);
 }
 
 .btn-add span {
     font-size: 20px;
-    line-height: 1;
     font-weight: 900;
 }
 
@@ -267,7 +227,7 @@ body {
     position: absolute;
     top: calc(100% + 8px);
     right: 0;
-    min-width: 200px;
+    min-width: 180px;
     padding: 6px;
     background-color: var(--card-bg);
     border: 1px solid var(--border-color);
@@ -289,10 +249,179 @@ body {
     text-decoration: none;
     font-size: 14px;
     font-weight: 600;
-    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .add-dropdown-item:hover {
     background-color: var(--secondary-hover);
     color: var(--accent);
+}
+
+/* ==========================================================
+   СЕТКА
+   ========================================================== */
+.main {
+    flex: 1;
+    padding: 32px 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr; /* Трекам нужно чуть больше места */
+    gap: 24px;
+    align-items: stretch;
+    width: 100%;
+}
+
+.chart-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.column-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-main);
+    letter-spacing: -0.3px;
+}
+
+.chart-container {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 12px;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.empty-placeholder {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+/* ==========================================================
+   ТАБЛИЦА (ЗАГОЛОВКИ И РЯДЫ)
+   ========================================================== */
+.chart-list {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Общие стили для сеток колонок */
+.album-grid {
+    display: grid;
+    grid-template-columns: 3fr 0.8fr 0.8fr 1fr 0.8fr;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 14px;
+}
+
+.track-grid {
+    display: grid;
+    grid-template-columns: 3fr 0.8fr 0.8fr 1fr 0.8fr;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 14px;
+}
+
+/* Шапка таблицы */
+.chart-header {
+    color: var(--text-muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 8px;
+    padding-bottom: 10px;
+}
+
+.time-header {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.text-right {
+    text-align: right;
+}
+
+/* Ряды */
+.chart-row {
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+    cursor: default;
+}
+
+.chart-row:hover {
+    background-color: var(--secondary-bg);
+}
+
+/* Содержимое ячеек */
+.row-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.track-cover {
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.track-cover-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--secondary-bg);
+    color: var(--text-muted);
+    font-size: 18px;
+}
+
+.track-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.item-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.item-artist {
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.row-meta {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.row-reactions {
+    /* Здесь в будущем будут лайки и комментарии */
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 24px;
 }
