@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ album.title }} — Музыкальный чарт</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/main.css') }}">
+</head>
+<body>
+    <div class="wrapper">
+        <header class="header">
+            <a href="/main" class="logo">
+                <div class="logo-icon">
+                    <span></span><span></span><span></span>
+                </div>
+                Музыкальный чарт
+            </a>
+
+            <div class="header-right">
+                <!-- Кнопка Профиль -->
+                <a href="/profile" class="btn-nav">Профиль</a>
+                <button id="theme-toggle" class="btn-theme" type="button">Светлая тема</button>
+
+                <div class="user-profile">
+                    <span class="status-badge {{ 'status-admin' if status == 'ADMIN' else 'status-user' }}">{{ status }}</span>
+                    {% if avatar_url %}
+                        <img src="{{ avatar_url }}" alt="Аватар" class="user-avatar">
+                    {% else %}
+                        <div class="user-avatar avatar-placeholder">{{ username[0] | upper }}</div>
+                    {% endif %}
+                    <span class="user-name">{{ username }}</span>
+                    <a href="/logout" class="btn-logout" title="Выйти из аккаунта">Выйти</a>
+                </div>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="album-page-container">
+                <a href="/main" class="btn-back">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                    Вернуться на главную
+                </a>
+
+                <div class="album-hero">
+                    {% if album.cover %}
+                    <img src="{{ album.cover }}" class="hero-cover" alt="Обложка">
+                    {% else %}
+                    <div class="hero-cover hero-cover-empty">♫</div>
+                    {% endif %}
+                    
+                    <div class="hero-info">
+                        <div class="hero-type">Альбом</div>
+                        <h1 class="hero-title">{{ album.title }}</h1>
+                        <div class="hero-meta">
+                            <span class="hero-artist">{{ album.artist }}</span>
+                            <span class="hero-dot">•</span>
+                            <span>{{ album.year }}</span>
+                            <span class="hero-dot">•</span>
+                            <span>{{ album.tracks_list | length }} треков, {{ album.total_time }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tracklist-container">
+                    <div class="tracklist-header">
+                        <div class="track-index">#</div>
+                        <div class="track-name-col">Название</div>
+                        <div class="track-duration-col">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"></path></svg>
+                        </div>
+                    </div>
+
+                    <div class="tracklist">
+                        {% for t in album.tracks_list %}
+                        <div class="tracklist-row">
+                            <div class="track-index">{{ loop.index }}</div>
+                            <div class="track-name-col">
+                                <div class="track-name">{{ t.name }}</div>
+                                <div class="track-artist-small">{{ album.artist }}</div>
+                            </div>
+                            <div class="track-duration-col">{{ t.duration }}</div>
+                        </div>
+                        {% else %}
+                        <div class="empty-placeholder" style="padding: 20px;">
+                            <p>В этом альбоме пока нет треков</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', path='js/newreg.js') }}"></script>
+</body>
+</html>

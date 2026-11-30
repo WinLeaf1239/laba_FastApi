@@ -20,22 +20,25 @@
         <form action="/add/album" method="post" enctype="multipart/form-data">
             <div class="form-group">
                 <label for="title">Название альбома</label>
-                <input type="text" id="title" name="title"
-                       placeholder="Например, Meteora" required>
+                <input type="text" id="title" name="title" placeholder="Например, Meteora" required>
             </div>
 
             <div class="form-group">
                 <label for="artist">Исполнитель</label>
-                <input type="text" id="artist" name="artist"
-                       placeholder="Например, Linkin Park" required>
+                <input type="text" id="artist" name="artist" placeholder="Например, Linkin Park" required>
             </div>
 
             <div class="form-group">
                 <label>Треки в альбоме <small>название + продолжительность</small></label>
                 <div id="tracks-list" class="tracks-list"></div>
                 <button type="button" id="add-track-btn" class="add-row-btn">+ Добавить трек</button>
-                <!-- сюда JS положит JSON со списком треков при отправке формы -->
                 <input type="hidden" name="tracks" id="tracks-data" value="[]">
+            </div>
+
+            <div class="form-group">
+                <label for="year">Год выхода</label>
+                <!-- ВАЖНО: name="year" -->
+                <input type="text" id="year" name="year" placeholder="Например, 2003" maxlength="4">
             </div>
 
             <div class="form-group">

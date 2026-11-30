@@ -1,4 +1,6 @@
-    // ---------- Превью обложки альбома ----------
+document.addEventListener("DOMContentLoaded", () => {
+
+    // ---------- 1. Превью обложки ----------
     const imageInput = document.getElementById("image-input");
     const imagePreview = document.getElementById("image-preview");
     const uploadLabel = document.getElementById("upload-label");
@@ -21,41 +23,39 @@
         });
     }
 
-document.addEventListener("DOMContentLoaded", () => {
-
+    // ---------- 2. Динамический список треков ----------
     const tracksList = document.getElementById("tracks-list");
     const addBtn = document.getElementById("add-track-btn");
     const tracksData = document.getElementById("tracks-data");
     const form = tracksList.closest("form");
 
-    // создаёт одну строку: [название] [MM:SS] [×]
     function createRow() {
         const row = document.createElement("div");
         row.className = "track-row";
 
+        // Поле названия
         const nameIn = document.createElement("input");
         nameIn.type = "text";
         nameIn.className = "track-name";
         nameIn.placeholder = "Название трека";
+        nameIn.required = true; // <--- ТЕПЕРЬ ОБЯЗАТЕЛЬНО
 
+        // Поле времени
         const durIn = document.createElement("input");
         durIn.type = "text";
         durIn.className = "track-duration";
         durIn.placeholder = "3:45";
         durIn.setAttribute("inputmode", "numeric");
         durIn.setAttribute("maxlength", "5");
-        durIn.setAttribute("pattern", "^[0-5]?[0-9]:[0-5][0-9]$");
+        durIn.setAttribute("pattern", "^[0-5]?[0-9]:[0-5][0-9]$"); // Только формат MM:SS
         durIn.title = "Формат: MM:SS, от 00:00 до 59:59";
+        durIn.required = true; // <--- ТЕПЕРЬ ОБЯЗАТЕЛЬНО
 
-        // фильтр: только цифры и одно двоеточие, минимум/максимум 00–59
+        // Фильтр времени при вводе
         durIn.addEventListener("input", () => {
             let v = durIn.value.replace(/[^0-9:]/g, "");
-
             const parts = v.split(":");
-            if (parts.length > 2) {
-                v = parts[0] + ":" + parts.slice(1).join("");
-            }
-
+            if (parts.length > 2) v = parts[0] + ":" + parts.slice(1).join("");
             const p = v.split(":");
             if (p[0]) {
                 p[0] = p[0].slice(0, 2);
@@ -65,11 +65,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 p[1] = p[1].slice(0, 2);
                 if (parseInt(p[1], 10) > 59) p[1] = "59";
             }
-
             durIn.value = p.join(":");
-            durIn.setCustomValidity("");
         });
 
+        // Кнопка удаления трека
         const rm = document.createElement("button");
         rm.type = "button";
         rm.className = "remove-track-btn";
@@ -82,37 +81,34 @@ document.addEventListener("DOMContentLoaded", () => {
         return row;
     }
 
-    // стартовая пустая строка
-    createRow();
+    createRow(); // стартовая строка
 
     addBtn.addEventListener("click", () => {
         const row = createRow();
         row.querySelector(".track-name").focus();
     });
 
-    // при отправке собираем JSON со всеми непустыми треками
+    // Сборка JSON при отправке формы
     form.addEventListener("submit", () => {
         const rows = tracksList.querySelectorAll(".track-row");
         const tracks = [];
         rows.forEach(row => {
             const name = row.querySelector(".track-name").value.trim();
             const duration = row.querySelector(".track-duration").value.trim();
-            if (name || duration) {
+            
+            // Благодаря required, сюда попадут только заполненные строки
+            if (name && duration) {
                 tracks.push({ name, duration });
             }
         });
         tracksData.value = JSON.stringify(tracks);
     });
 
-    // ---------- Год: только цифры, 0000–2027 ----------
+    // ---------- 3. Год (только цифры) ----------
     const yearInput = document.getElementById("year");
-    yearInput.addEventListener("input", () => {
-        yearInput.value = yearInput.value.replace(/[^0-9]/g, "").slice(0, 4);
-
-        if (yearInput.value && parseInt(yearInput.value, 10) > 2027) {
-            yearInput.setCustomValidity("Год должен быть от 0000 до 2027");
-        } else {
-            yearInput.setCustomValidity("");
-        }
-    });
+    if (yearInput) {
+        yearInput.addEventListener("input", () => {
+            yearInput.value = yearInput.value.replace(/[^0-9]/g, "").slice(0, 4);
+        });
+    }
 });

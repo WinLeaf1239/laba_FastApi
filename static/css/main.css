@@ -45,7 +45,7 @@ body {
 }
 
 .wrapper {
-    width: 1300px; /* Сделал чуть шире для таблиц */
+    width: 1400px;
     max-width: 95%;
     min-height: 100vh;
     padding: 28px 0;
@@ -103,7 +103,8 @@ body {
     gap: 16px;
 }
 
-.btn-theme {
+/* Кнопки навигации (Главная / Профиль) */
+.btn-nav, .btn-theme {
     background-color: var(--secondary-bg);
     color: var(--text-main);
     border: 1px solid var(--border-color);
@@ -111,10 +112,12 @@ body {
     border-radius: 20px;
     font-size: 13px;
     font-weight: 600;
+    text-decoration: none;
     cursor: pointer;
+    transition: background-color 0.2s ease;
 }
 
-.btn-theme:hover {
+.btn-nav:hover, .btn-theme:hover {
     background-color: var(--secondary-hover);
 }
 
@@ -187,6 +190,7 @@ body {
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
+    transition: all 0.2s;
 }
 
 .btn-logout:hover {
@@ -238,26 +242,12 @@ body {
     z-index: 100;
 }
 
-.add-dropdown.open {
-    display: flex;
-}
-
-.add-dropdown-item {
-    padding: 10px 14px;
-    border-radius: 8px;
-    color: var(--text-main);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.add-dropdown-item:hover {
-    background-color: var(--secondary-hover);
-    color: var(--accent);
-}
+.add-dropdown.open { display: flex; }
+.add-dropdown-item { padding: 10px 14px; border-radius: 8px; color: var(--text-main); text-decoration: none; font-size: 14px; font-weight: 600; }
+.add-dropdown-item:hover { background-color: var(--secondary-hover); color: var(--accent); }
 
 /* ==========================================================
-   СЕТКА
+   СЕТКА ГЛАВНОЙ
    ========================================================== */
 .main {
     flex: 1;
@@ -268,8 +258,8 @@ body {
 
 .charts-grid {
     display: grid;
-    grid-template-columns: 1fr 1.2fr; /* Трекам нужно чуть больше места */
-    gap: 24px;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
     align-items: stretch;
     width: 100%;
 }
@@ -307,33 +297,13 @@ body {
     font-size: 15px;
 }
 
-/* ==========================================================
-   ТАБЛИЦА (ЗАГОЛОВКИ И РЯДЫ)
-   ========================================================== */
-.chart-list {
-    display: flex;
-    flex-direction: column;
-}
+.chart-list { display: flex; flex-direction: column; }
 
-/* Общие стили для сеток колонок */
-.album-grid {
-    display: grid;
-    grid-template-columns: 3fr 0.8fr 0.8fr 1fr 0.8fr;
-    gap: 12px;
-    align-items: center;
-    padding: 10px 14px;
-}
-
-.track-grid {
-    display: grid;
-    grid-template-columns: 3fr 0.8fr 0.8fr 1fr 0.8fr;
-    gap: 12px;
-    align-items: center;
-    padding: 10px 14px;
-}
-
-/* Шапка таблицы */
+/* ШАПКА ТАБЛИЦЫ */
 .chart-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     color: var(--text-muted);
     font-size: 12px;
     text-transform: uppercase;
@@ -343,85 +313,186 @@ body {
     padding-bottom: 10px;
 }
 
-.time-header {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
+.header-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 2.5fr 1fr 1fr 1.2fr;
+    gap: 16px;
+    padding: 0 14px;
 }
 
-.text-right {
-    text-align: right;
-}
+.header-actions { width: 180px; flex-shrink: 0; text-align: center; }
+.time-header { display: flex; justify-content: flex-start; align-items: center; }
 
-/* Ряды */
+/* СТРОКИ */
+.row-wrapper { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+
 .chart-row {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 2.5fr 1fr 1fr 1.2fr;
+    gap: 16px;
+    align-items: center;
+    padding: 10px 14px;
     border-radius: 8px;
     transition: background-color 0.2s ease;
     cursor: default;
 }
 
-.chart-row:hover {
-    background-color: var(--secondary-bg);
+.chart-row:hover { background-color: var(--secondary-bg); }
+
+/* ЯЧЕЙКИ */
+.row-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.track-cover { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; flex-shrink: 0; }
+.track-cover-empty { display: flex; align-items: center; justify-content: center; background-color: var(--secondary-bg); color: var(--text-muted); font-size: 18px; border: 1px solid var(--border-color); }
+.track-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.item-title { font-size: 15px; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-artist { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-meta { font-size: 14px; color: var(--text-muted); }
+
+/* ЗОНА РЕАКЦИЙ */
+.row-actions { width: 180px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-vote { background: transparent; border: none; cursor: pointer; padding: 6px 8px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--text-muted); transition: all 0.2s ease; min-width: 45px; display: flex; justify-content: center; align-items: center; gap: 4px; }
+.btn-vote:hover { background-color: var(--secondary-hover); }
+.btn-vote.active-like { color: #2ecc71; background-color: rgba(46, 204, 113, 0.15); }
+.btn-vote.active-dislike { color: #ff4d4d; background-color: rgba(255, 77, 77, 0.15); }
+.btn-delete { background: transparent; border: none; color: #ff4d4d; cursor: pointer; padding: 6px; border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; font-size: 16px; }
+.btn-delete:hover { background-color: rgba(255, 77, 77, 0.15); transform: scale(1.1); }
+
+/* ==========================================================
+   СТРАНИЦА АЛЬБОМА
+   ========================================================== */
+.album-page-container { width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; }
+
+.btn-back { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 600; margin-bottom: 24px; align-self: flex-start; transition: color 0.2s; }
+.btn-back:hover { color: var(--accent); }
+
+.album-hero { display: flex; align-items: flex-end; gap: 32px; padding: 32px; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; margin-bottom: 32px; position: relative; overflow: hidden; }
+.album-hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background-color: var(--accent); }
+
+.hero-cover { width: 200px; height: 200px; border-radius: 8px; object-fit: cover; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); flex-shrink: 0; }
+.hero-cover-empty { display: flex; align-items: center; justify-content: center; background-color: var(--secondary-bg); color: var(--accent); font-size: 70px; border: 2px dashed var(--border-color); }
+
+.hero-info { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+.hero-type { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); }
+.hero-title { font-size: 56px; font-weight: 900; color: var(--accent); line-height: 1.1; margin-bottom: 8px; letter-spacing: -1.5px; word-break: break-word; }
+.hero-meta { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--text-muted); flex-wrap: wrap; }
+.hero-artist { font-weight: 700; color: var(--text-main); }
+.hero-dot { font-size: 20px; line-height: 0; }
+
+.tracklist-container { width: 100%; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; }
+.tracklist-header { display: grid; grid-template-columns: 40px 1fr 80px; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+.tracklist { display: flex; flex-direction: column; }
+.tracklist-row { display: grid; grid-template-columns: 40px 1fr 80px; gap: 16px; padding: 12px 16px; border-radius: 8px; align-items: center; transition: background-color 0.2s ease; cursor: default; }
+.tracklist-row:hover { background-color: var(--secondary-bg); }
+.track-index { text-align: right; color: var(--text-muted); font-size: 15px; }
+.track-name-col { display: flex; flex-direction: column; gap: 4px; }
+.track-name { font-size: 16px; font-weight: 600; color: var(--text-main); }
+.track-artist-small { font-size: 13px; color: var(--text-muted); }
+.track-duration-col { text-align: right; color: var(--text-muted); font-size: 14px; display: flex; justify-content: flex-end; align-items: center; }
+
+/* ==========================================================
+   СТРАНИЦА ПРОФИЛЯ
+   ========================================================== */
+.profile-page-container {
+    width: 100%;
+    max-width: 850px;
+    margin: 40px auto;
 }
 
-/* Содержимое ячеек */
-.row-main {
+.profile-card {
     display: flex;
     align-items: center;
-    gap: 14px;
-    min-width: 0;
+    gap: 40px;
+    padding: 40px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
 }
 
-.track-cover {
-    width: 40px;
-    height: 40px;
-    border-radius: 4px;
+.profile-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background-color: var(--accent);
+}
+
+.profile-avatar-large {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
     object-fit: cover;
+    border: 4px solid var(--accent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    font-size: 70px; /* Для плейсхолдера */
     flex-shrink: 0;
 }
 
-.track-cover-empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--secondary-bg);
-    color: var(--text-muted);
-    font-size: 18px;
-}
-
-.track-text {
+.profile-info {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    min-width: 0;
+    gap: 12px;
+    flex: 1;
 }
 
-.item-title {
-    font-size: 15px;
-    font-weight: 600;
+.profile-username {
+    font-size: 36px;
+    font-weight: 800;
     color: var(--text-main);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    margin-bottom: 4px;
 }
 
-.item-artist {
-    font-size: 13px;
-    color: var(--text-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.row-meta {
+.profile-hash {
     font-size: 14px;
     color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 
-.row-reactions {
-    /* Здесь в будущем будут лайки и комментарии */
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    min-height: 24px;
+.profile-hash code {
+    background-color: var(--secondary-bg);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-family: monospace;
+    word-break: break-all;
+    color: var(--text-main);
+    font-size: 13px;
 }
+
+.profile-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    margin-bottom: 12px;
+}
+
+/* Плашка с правами */
+.profile-role-box {
+    padding: 20px;
+    border-radius: 12px;
+    background-color: var(--secondary-bg);
+    border-left: 5px solid var(--accent);
+    margin-top: 10px;
+}
+
+.profile-role-box h3 {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.profile-role-box p {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.role-admin h3 { color: #ff4d4d; }
+.role-user h3 { color: #2ecc71; }

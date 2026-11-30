@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой профиль — Музыкальный чарт</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/main.css') }}">
+</head>
+<body>
+    <div class="wrapper">
+        <!-- ШАПКА -->
+        <header class="header">
+            <a href="/main" class="logo">
+                <div class="logo-icon">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                Музыкальный чарт
+            </a>
+
+            <div class="header-right">
+                <!-- Кнопка Главная -->
+                <a href="/main" class="btn-nav">На главную</a>
+                <button id="theme-toggle" class="btn-theme" type="button">Светлая тема</button>
+
+                <div class="user-profile">
+                    <span class="status-badge {{ 'status-admin' if status == 'ADMIN' else 'status-user' }}">
+                        {{ status }}
+                    </span>
+
+                    {% if avatar_url %}
+                        <img src="{{ avatar_url }}" alt="Аватар" class="user-avatar">
+                    {% else %}
+                        <div class="user-avatar avatar-placeholder">{{ username[0] | upper }}</div>
+                    {% endif %}
+
+                    <span class="user-name">{{ username }}</span>
+                    <a href="/logout" class="btn-logout" title="Выйти из аккаунта">Выйти</a>
+                </div>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="profile-page-container">
+                <!-- Карточка профиля -->
+                <div class="profile-card">
+                    
+                    <!-- Крупная аватарка слева -->
+                    <div class="profile-avatar-wrapper">
+                        {% if avatar_url %}
+                            <img src="{{ avatar_url }}" alt="Аватар" class="profile-avatar-large">
+                        {% else %}
+                            <div class="profile-avatar-large avatar-placeholder">{{ username[0] | upper }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Информация справа -->
+                    <div class="profile-info">
+                        <h1 class="profile-username">{{ username }}</h1>
+                        
+                        <div class="profile-hash">
+                            <span>Хэш пароля:</span>
+                            <code>{{ password_hash }}</code>
+                        </div>
+                        
+                        <div class="profile-status">
+                            Ваш статус: 
+                            <span class="status-badge {{ 'status-admin' if status == 'ADMIN' else 'status-user' }}">
+                                {{ status }}
+                            </span>
+                        </div>
+
+                        <!-- Блок с возможностями -->
+                        <div class="profile-role-box {{ 'role-admin' if status == 'ADMIN' else 'role-user' }}">
+                            {% if status == 'ADMIN' %}
+                                <h3>👑 Вы администратор</h3>
+                                <p>Вам доступны расширенные права: добавление и удаление треков и альбомов, управление чартом и полный контроль над контентом.</p>
+                            {% else %}
+                                <h3>🎧 Вы читатель и ценитель музыки</h3>
+                                <p>Изучайте чарт, ставьте лайки и дизлайки. Именно ваш голос влияет на популярность треков и формирует музыкальный вкус сайта!</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', path='js/newreg.js') }}"></script>
+</body>
+</html>

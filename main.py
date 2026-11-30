@@ -1,6 +1,5 @@
 # python -m uvicorn main:app --reload
 
-#Я помню, препод говорил: «Забудь про крепкий сон»
 #python -c "import datetime; from cryptography import x509; from cryptography.x509.oid import NameOID; from cryptography.hazmat.primitives import hashes, serialization; from cryptography.hazmat.primitives.asymmetric import rsa; key = rsa.generate_private_key(65537, 2048); name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, 'localhost')]); cert = x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key()).serial_number(x509.random_serial_number()).not_valid_before(datetime.datetime.now(datetime.timezone.utc)).not_valid_after(datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=365)).sign(key, hashes.SHA256()); open('key.pem', 'wb').write(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.TraditionalOpenSSL, serialization.NoEncryption())); open('cert.pem', 'wb').write(cert.public_bytes(serialization.Encoding.PEM))"
 
 #python -m uvicorn main:app --host 127.0.0.1 --port 8000 --ssl-keyfile=key.pem --ssl-certfile=cert.pem - на открытие через https
@@ -22,6 +21,10 @@ import json
 
 os.makedirs("static/images52", exist_ok=True)
 
+if not os.path.exists("logs.csv"):
+    with open("logs.csv", "w", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerow(["Дата и время", "Пользователь", "Действие", "Путь (URL)"])
+
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
@@ -31,7 +34,27 @@ white_urls = ["/", "/login", "/logout", "/register", "/403"]
 @app.middleware("http")
 async def check_session_middleware(request: Request, call_next):
     path = request.url.path
+    method = request.method
     
+    if not path.startswith("/static") and path != "/favicon.ico":
+        username = request.session.get("username", "Гость")
+        
+        action = f"{method} запрос" 
+        if path == "/login" and method == "POST": action = "Вход в аккаунт"
+        elif path == "/register" and method == "POST": action = "Регистрация"
+        elif path == "/logout": action = "Выход из аккаунта"
+        elif "/add/" in path: action = "Добавление контента"
+        elif "/vote/" in path: action = "Лайк/Дизлайк"
+        elif "/delete/" in path: action = "Удаление контента"
+        elif "/album/" in path: action = "Просмотр страницы альбома"
+        elif path == "/profile": action = "Просмотр профиля"
+        elif path == "/main": action = "Просмотр главной страницы"
+
+        date_str = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
+        with open("logs.csv", "a", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow([date_str, username, action, path])
+
     if path in white_urls or path.startswith("/static"):
         return await call_next(request)
     
@@ -43,7 +66,7 @@ async def check_session_middleware(request: Request, call_next):
 app.add_middleware(
     SessionMiddleware,
     secret_key=os.getenv("SECRET_KEY", "legenda67prosuper"),
-    max_age = 60,
+    max_age = 600,
     https_only=True
 )
 
@@ -83,13 +106,24 @@ def home_page(request: Request):
         with open("albums.csv", "r", newline="", encoding="utf-8") as f:
             albums = list(csv.DictReader(f))
 
+    for t in tracks:
+        t_likes = json.loads(t.get('likes', '[]') or '[]')
+        t_dislikes = json.loads(t.get('dislikes', '[]') or '[]')
+        t['likes_count'] = len(t_likes)
+        t['dislikes_count'] = len(t_dislikes)
+        t['i_liked'] = username in t_likes
+        t['i_disliked'] = username in t_dislikes
 
-    for a in albums:
-        try:
-            a_tracks = json.loads(a.get('tracks', '[]'))
-            a['tracks_count'] = len(a_tracks)
-        except Exception:
-            a['tracks_count'] = 0
+    for album in albums:
+        album_tracks = json.loads(album.get('tracks', '[]'))
+        album['tracks_count'] = len(album_tracks)
+
+        a_likes = json.loads(album.get('likes', '[]') or '[]')
+        a_dislikes = json.loads(album.get('dislikes', '[]') or '[]')
+        album['likes_count'] = len(a_likes)
+        album['dislikes_count'] = len(a_dislikes)
+        album['i_liked'] = username in a_likes
+        album['i_disliked'] = username in a_dislikes
 
     return templates.TemplateResponse(
         request=request,
@@ -122,14 +156,14 @@ def add_track_submit(request: Request,
                      year: str = Form(""),
                      cover: UploadFile = File(None)):
 
-    cover_url = save_cover(cover, request.session["username"])
+
+    username = request.session["username"]
+    cover_url = save_cover(cover, username)
     date = datetime.now().strftime("%d.%m.%Y %H:%M")
 
     with open("tracks.csv", "a", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
-        writer.writerow([
-            request.session["username"],title, artist, duration, year, cover_url, date
-        ])
+        writer.writerow([username, title, artist, duration, year, cover_url, date, "[]", "[]"])
 
     return RedirectResponse("/main", status_code=303)
 
@@ -140,19 +174,15 @@ def add_album_submit(request: Request,
                      artist: str = Form(...),
                      tracks: str = Form("[]"),
                      year: str = Form(""),
-                     cover: UploadFile = File(None)): 
+                     cover: UploadFile = File(None)):
 
-    if request.session.get("status") != "ADMIN":
-        return RedirectResponse("/403", status_code=303)
-
-    cover_url = save_cover(cover, request.session["username"])
-    
-    date = datetime.now().strftime("%d.%m.%Y %H:%M")
     username = request.session["username"]
+    cover_url = save_cover(cover, username)
+    date = datetime.now().strftime("%d.%m.%Y %H:%M")
 
     with open("albums.csv", "a", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
-        writer.writerow([username, title, artist, tracks, year, cover_url, date])
+        writer.writerow([username, title, artist, tracks, year, cover_url, date, "[]", "[]"])
 
     return RedirectResponse("/main", status_code=303)
 
@@ -282,3 +312,188 @@ def forbidden_page(request: Request):
     return templates.TemplateResponse(request=request, name="403.html", status_code=403)
 
 
+@app.post("/delete/track/{track_id}")
+def delete_track(request: Request, track_id: int):
+
+    if request.session.get("status") != "ADMIN":
+        return RedirectResponse("/404", status_code=303)
+
+    if os.path.exists("tracks.csv"):
+        with open("tracks.csv", "r", newline="", encoding="utf-8") as f:
+            rows = list(csv.reader(f))
+        
+        csv_index = track_id + 1
+        
+        rows.pop(csv_index)
+        
+        with open("tracks.csv", "w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerows(rows)
+
+    return RedirectResponse("/main", status_code=303)
+
+
+@app.post("/delete/album/{album_id}")
+def delete_album(request: Request, album_id: int):
+
+    if request.session.get("status") != "ADMIN":
+        return RedirectResponse("/404", status_code=303)
+
+    if os.path.exists("albums.csv"):
+        with open("albums.csv", "r", newline="", encoding="utf-8") as f:
+            rows = list(csv.reader(f))
+        
+        csv_index = album_id + 1
+        
+        rows.pop(csv_index)
+        
+        with open("albums.csv", "w", newline="", encoding="utf-8") as f:
+            csv.writer(f).writerows(rows)
+
+    return RedirectResponse("/main", status_code=303)
+
+
+@app.post("/vote/track/{track_id}/{action}")
+def vote_track(request: Request, track_id: int, action: str):
+    username = request.session.get("username")
+    
+    with open("tracks.csv", "r", newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+
+    row = rows[track_id + 1]
+    
+    while len(row) < 9:
+        row.append("[]")
+
+    likes = json.loads(row[7]) if row[7] else []
+    dislikes = json.loads(row[8]) if row[8] else []
+
+    if action == "like":
+        if username in likes:
+            likes.remove(username) 
+        else:
+            likes.append(username)
+            if username in dislikes:
+                dislikes.remove(username)
+    elif action == "dislike":
+        if username in dislikes:
+            dislikes.remove(username)
+        else:
+            dislikes.append(username)
+            if username in likes: likes.remove(username)
+
+    row[7] = json.dumps(likes)
+    row[8] = json.dumps(dislikes)
+
+    with open("tracks.csv", "w", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerows(rows)
+
+    return RedirectResponse("/main", status_code=303)
+
+
+@app.post("/vote/album/{album_id}/{action}")
+def vote_album(request: Request, album_id: int, action: str):
+    username = request.session.get("username")
+    
+    with open("albums.csv", "r", newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+
+    row = rows[album_id + 1]
+    
+    while len(row) < 9:
+        row.append("[]")
+
+    likes = json.loads(row[7]) if row[7] else []
+    dislikes = json.loads(row[8]) if row[8] else []
+
+    if action == "like":
+        if username in likes:
+            likes.remove(username)
+        else:
+            likes.append(username)
+            if username in dislikes:
+                dislikes.remove(username)
+    elif action == "dislike":
+        if username in dislikes:
+            dislikes.remove(username)
+        else:
+            dislikes.append(username)
+            if username in likes: likes.remove(username)
+
+    row[7] = json.dumps(likes)
+    row[8] = json.dumps(dislikes)
+
+    with open("albums.csv", "w", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerows(rows)
+
+    return RedirectResponse("/main", status_code=303)
+
+
+@app.get("/album/{album_id}", response_class=HTMLResponse)
+def album_detail_page(request: Request, album_id: int):
+    username = request.session.get("username")
+    avatar_url = request.session.get("avatar_url", "")
+    status = request.session.get("status")
+
+    if not username:
+        return RedirectResponse(url="/login", status_code=303)
+
+    with open("albums.csv", "r", newline="", encoding="utf-8") as f:
+        albums = list(csv.DictReader(f))
+
+    if album_id < 0 or album_id >= len(albums):
+        return RedirectResponse("/404", status_code=303)
+
+    album = albums[album_id]
+    
+    try:
+        album['tracks_list'] = json.loads(album.get('tracks', '[]'))
+    except:
+        album['tracks_list'] = []
+
+    total_seconds = 0
+    for t in album['tracks_list']:
+        dur = t.get('duration', '')
+        if ':' in dur:
+            try:
+                parts = dur.split(':')
+                total_seconds += int(parts[0]) * 60 + int(parts[1])
+            except ValueError:
+                pass
+    
+    hours = total_seconds // 3600
+    mins = (total_seconds % 3600) // 60
+    secs = total_seconds % 60
+    
+    if hours > 0:
+        album['total_time'] = f"{hours} ч {mins} мин {secs} сек"
+    else:
+        album['total_time'] = f"{mins} мин {secs} сек"
+
+    return templates.TemplateResponse(
+        request=request,
+        name="album_detail.html",
+        context={"username": username,
+                 "avatar_url": avatar_url,
+                 "status": status,
+                 "album": album})
+
+@app.get("/profile", response_class=HTMLResponse)
+def profile_page(request: Request):
+    username = request.session.get("username")
+    password_hash = request.session.get("password_hash", "Нет данных")
+    avatar_url = request.session.get("avatar_url", "")
+    status = request.session.get("status")
+
+    if not username:
+        return RedirectResponse(url="/login", status_code=303)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="profile.html",
+        context={
+            "username": username,
+            "password_hash": password_hash,
+            "avatar_url": avatar_url,
+            "status": status
+        }
+    )
